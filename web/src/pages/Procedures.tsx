@@ -65,7 +65,7 @@ export function ProceduresPage() {
             </button>
             <span className="text-xs text-slate-500 self-center">iPhone/Android のカレンダーや Google カレンダーに取り込めます。期限と試験日には1週間前・前日の通知が付きます。</span>
           </div>
-          <Alert kind="info">「予定・未確定」の日付は令和8年試験の運用からの見込みです。2027年1月に公表される第Ⅱ回受験案内で確定し、この画面も更新されます。</Alert>
+          <Alert kind="info">「予定・未確定」の日付は、審査会の日程表（予定）と令和8年試験の運用からの見込みです。2027年1月22日（予定）に公表される第Ⅱ回受験案内で確定し、この画面も更新されます。</Alert>
           {events.map((e) => {
             const days = daysFrom(e.endDate ?? e.date, now);
             const past = days < 0;
@@ -261,7 +261,7 @@ export function ProceduresPage() {
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-slate-500 mt-2">最終確認日: {EXAM_INFO_LAST_VERIFIED}。毎月自動で公式サイトを確認し、変更があればこの画面と教材を更新します。</p>
+            <p className="text-xs text-slate-500 mt-2">最終確認日: {EXAM_INFO_LAST_VERIFIED}。第Ⅱ回受験案内（1月）や出題範囲の要旨の再公表（1月）・確定版（4月）など、公式の公表に合わせてこの画面と教材を更新します。</p>
           </div>
         </div>
       )}

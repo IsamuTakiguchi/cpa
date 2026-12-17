@@ -26,6 +26,17 @@ describe("試験日程データ（短答式免除者・論文式3科目）", () 
     expect(pendingChecklist({}, now, 30)).toEqual([]);
   });
 
+  it("2026-12-17 時点（令和8年試験の終了後）では免除通知書の確認が迫り、免除申請期限は 1/22 必着で確定", () => {
+    const now = new Date("2026-12-17T09:00:00");
+    const up = upcomingEvents(now, 40);
+    const exempt = up.find((e) => e.id === "exempt-apply");
+    expect(exempt?.days).toBe(36);
+    expect(exempt?.tentative).toBeFalsy();
+    expect(up.some((e) => e.id === "r8-result")).toBe(false);
+    const pend = pendingChecklist({}, now, 30).map((c) => c.id);
+    expect(pend).toEqual(["c-notice", "c-certs"]);
+  });
+
   it("2027-01-10 時点では免除申請期限と受験案内の公表が迫り、出願が近い", () => {
     const now = new Date("2027-01-10T09:00:00");
     const up = upcomingEvents(now, 30);
