@@ -31,6 +31,8 @@ fail() { echo "ERROR: $*" >&2; exit 1; }
 add_summary() { summary_lines+=("$1"); }
 
 [[ -n "${RAILWAY_API_TOKEN:-}" ]] || fail "RAILWAY_API_TOKEN が設定されていません。Railway → Account Settings → Tokens で発行し、GitHub の Secrets（RAILWAY_API_TOKEN）に登録してください。"
+# 貼り付け時に紛れ込んだ前後の空白・改行を除く
+RAILWAY_API_TOKEN="$(printf '%s' "$RAILWAY_API_TOKEN" | tr -d '[:space:]')"
 command -v railway >/dev/null || fail "railway CLI がありません: npm i -g @railway/cli"
 command -v jq >/dev/null || fail "jq がありません"
 export RAILWAY_API_TOKEN
@@ -41,7 +43,16 @@ json_id_by_name() { jq -r --arg n "$1" '[.. | objects | select(.name? == $n and 
 
 # --- 1. プロジェクト ----------------------------------------------------------
 step "プロジェクト '$PROJECT_NAME' を確認"
-railway whoami >/dev/null || fail "トークンが無効です（railway whoami に失敗）"
+# アカウントトークンは whoami で確認できる。ワークスペーストークンは whoami（ユーザー情報）を
+# 取得できないため、プロジェクト一覧が取れれば有効とみなす。
+if railway whoami >/dev/null 2>&1; then
+  note "アカウントトークンで認証しました"
+elif railway list --json >/dev/null 2>&1; then
+  note "ワークスペーストークンで認証しました（whoami は使えないため、プロジェクト一覧の取得で確認）"
+else
+  railway whoami >&2 || true
+  fail "トークンが無効です（railway whoami / list に失敗）。Railway → Account Settings → Tokens でトークンを作り直し（Workspace は選ばない＝No workspace）、GitHub の Settings → Secrets and variables → Actions → RAILWAY_API_TOKEN を前後の空白なしで上書きしてください。"
+fi
 project_id="$(railway list --json 2>/dev/null | json_id_by_name "$PROJECT_NAME")"
 if [[ -z "$project_id" ]]; then
   note "プロジェクトが無いので作成します"
