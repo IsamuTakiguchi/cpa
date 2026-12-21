@@ -21,7 +21,7 @@ export function SubjectsPage() {
       <PageTitle title={subjectId ? (subjects[0]?.name ?? "科目") : "科目・論点"} subtitle={subjectId ? subjects[0]?.examNote : "論点を選んでインプット（ノート）と演習へ"} />
       {!subjectId && <p className="text-xs text-slate-500 mb-2">科目名をタップすると、学習状況で色分けされた体系マップが表示されます。</p>}
       {!subjectId && (
-        <div className="flex gap-2 mb-4 overflow-x-auto">
+        <div className="flex gap-2 mb-2 -mx-1 px-1 pt-1 pb-3 overflow-x-auto">
           {SUBJECTS.map((s) => (
             <Link key={s.id} to={`/subjects/${s.id}`} className="chip text-white shrink-0 py-1.5 px-3 transition-transform hover:-translate-y-0.5" style={{ backgroundColor: `${s.color}e6`, boxShadow: `0 6px 16px -6px ${s.color}aa` }}>
               {s.name}

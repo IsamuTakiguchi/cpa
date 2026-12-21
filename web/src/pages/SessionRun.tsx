@@ -92,7 +92,7 @@ export function SessionRunPage() {
   };
 
   const header = (
-    <div className="sticky top-[52px] md:top-0 z-20 -mx-4 md:-mx-8 px-4 md:px-8 py-2 glass rounded-none border-x-0 border-t-0 no-print">
+    <div className="sticky top-[52px] md:top-3 z-20 px-4 py-2.5 mb-1 glass rounded-[22px] no-print">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="text-sm font-semibold truncate">{session.config.title}</div>

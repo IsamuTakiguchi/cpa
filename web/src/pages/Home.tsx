@@ -52,26 +52,26 @@ export function HomePage() {
 
   return (
     <div className="space-y-5">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand via-brand-light to-[#4f7cb3] text-white p-5 shadow-[0_20px_50px_-20px_rgba(30,58,95,.7)] ring-1 ring-white/20">
-        <span className="pointer-events-none absolute -top-16 -right-10 h-52 w-52 rounded-full bg-white/20 blur-3xl" aria-hidden />
-        <span className="pointer-events-none absolute -bottom-20 left-10 h-44 w-44 rounded-full bg-accent/30 blur-3xl" aria-hidden />
+      <section className="hero overflow-hidden rounded-[30px] text-white p-5">
+        <span className="pointer-events-none absolute -top-16 -right-10 h-52 w-52 rounded-full bg-white/25 blur-3xl" aria-hidden />
+        <span className="pointer-events-none absolute -bottom-24 left-6 h-48 w-48 rounded-full bg-[#ff7ab6]/35 blur-3xl" aria-hidden />
         <div className="relative">
-          <div className="text-sm text-white/80">2027年 論文式試験（{settings.examDate.replace(/-/g, "/")}）まで</div>
-          <div className="text-4xl font-bold mt-1 tabular-nums tracking-tight">{days > 0 ? `${days} 日` : days === 0 ? "本日" : "終了"}</div>
-          <div className="grid grid-cols-3 gap-3 mt-4 text-center">
-            <div className="rounded-xl bg-white/15 backdrop-blur ring-1 ring-white/25 py-2">
-              <div className="text-xs text-white/70">今日の復習カード</div>
+          <div className="text-[13px] font-medium text-white/85">2027年 論文式試験（{settings.examDate.replace(/-/g, "/")}）まで</div>
+          <div className="text-5xl font-bold mt-1 tabular-nums tracking-tight">{days > 0 ? `${days} 日` : days === 0 ? "本日" : "終了"}</div>
+          <div className="grid grid-cols-3 gap-2.5 mt-4 text-center">
+            <div className="hero-tile rounded-[18px] py-2.5">
+              <div className="text-[11px] text-white/75">今日の復習カード</div>
               <div className="text-xl font-bold tabular-nums">{due}</div>
             </div>
-            <div className="rounded-xl bg-white/15 backdrop-blur ring-1 ring-white/25 py-2">
-              <div className="text-xs text-white/70">今日の学習</div>
+            <div className="hero-tile rounded-[18px] py-2.5">
+              <div className="text-[11px] text-white/75">今日の学習</div>
               <div className="text-xl font-bold tabular-nums">
                 {todayMin}
                 <span className="text-xs font-normal">/{settings.dailyGoalMinutes}分</span>
               </div>
             </div>
-            <div className="rounded-xl bg-white/15 backdrop-blur ring-1 ring-white/25 py-2">
-              <div className="text-xs text-white/70">解答数</div>
+            <div className="hero-tile rounded-[18px] py-2.5">
+              <div className="text-[11px] text-white/75">解答数</div>
               <div className="text-xl font-bold tabular-nums">{attempts.length}</div>
             </div>
           </div>
@@ -80,11 +80,11 @@ export function HomePage() {
 
       {error && <Alert kind="warn">{error}</Alert>}
       {(upcoming.length > 0 || pending.length > 0) && (
-        <section className="rounded-2xl border border-red-300/80 bg-red-50/70 backdrop-blur p-4 shadow-[0_8px_32px_rgba(220,38,38,.10)]">
+        <section className="card tint-error">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <h2 className="font-bold text-red-800">手続きの期限が近づいています</h2>
-            <Link to="/procedures" className="text-sm text-red-800 underline">
-              手続き一覧へ
+            <h2 className="font-bold text-[#c4271d]">手続きの期限が近づいています</h2>
+            <Link to="/procedures" className="text-sm font-medium text-brand shrink-0">
+              手続き一覧 ›
             </Link>
           </div>
           <ul className="space-y-1 text-sm">
@@ -94,7 +94,7 @@ export function HomePage() {
                   {e.title}
                   <span className="text-slate-500">（{formatJpDate(e.endDate ?? e.date)}{e.time ? ` ${e.time}` : ""}）</span>
                 </span>
-                <span className="font-bold text-red-700 shrink-0">{e.days === 0 ? "今日" : `あと${e.days}日`}</span>
+                <span className="font-bold text-[#c4271d] shrink-0">{e.days === 0 ? "今日" : `あと${e.days}日`}</span>
               </li>
             ))}
             {pending.slice(0, 3).map((c) => (
@@ -174,15 +174,17 @@ export function HomePage() {
           {EXAM_FORMATS.map((f) => (
             <button
               key={f.subject}
-              className="card text-left border-l-4"
-              style={{ borderLeftColor: SUBJECTS.find((s) => s.id === f.subject)!.color }}
+              className="card text-left"
               onClick={async () => {
                 setError(null);
                 const id = await start(examPreset(f.subject));
                 if (!id) setError("本試験形式の問題が不足しています。");
               }}
             >
-              <div className="text-xs text-slate-500">本試験形式</div>
+              <div className="text-xs text-slate-500 flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: SUBJECTS.find((s) => s.id === f.subject)!.color }} aria-hidden />
+                本試験形式
+              </div>
               <div className="font-semibold text-sm">{f.label}</div>
               <div className="text-xs text-slate-500 mt-1">
                 {f.minutes}分・大問{f.essayCount + f.calcCount}

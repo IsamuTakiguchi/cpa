@@ -38,7 +38,7 @@ export function ProceduresPage() {
   return (
     <div className="space-y-4 max-w-3xl">
       <PageTitle title="手続き・スケジュール" subtitle={`2027年（令和9年）論文式試験。公式情報の最終確認日: ${EXAM_INFO_LAST_VERIFIED}`} />
-      <div className="card border-l-4 border-brand">
+      <div className="card tint-info">
         <div className="font-bold">{EXAM_AUDIENCE.title} の方向けの案内</div>
         <div className="text-sm mt-1">{EXAM_AUDIENCE.subjects}</div>
         <div className="text-sm text-slate-600">{EXAM_AUDIENCE.exempt}</div>

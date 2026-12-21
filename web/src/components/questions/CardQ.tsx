@@ -26,7 +26,7 @@ export function CardQ({ q, onDone }: QuestionProps<Card>) {
           {([0, 1, 2, 3] as Rating[]).map((r) => (
             <button
               key={r}
-              className={`btn flex-col py-2 backdrop-blur-sm ring-1 ring-white/70 shadow-[0_4px_14px_-6px_rgba(30,58,95,.35)] ${r === 0 ? "bg-red-100/80 text-red-800 hover:bg-red-100" : r === 1 ? "bg-amber-100/80 text-amber-800 hover:bg-amber-100" : r === 2 ? "bg-emerald-100/80 text-emerald-800 hover:bg-emerald-100" : "bg-sky-100/80 text-sky-800 hover:bg-sky-100"}`}
+              className={`inline-flex flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2.5 text-sm select-none backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,.7),0_0_0_.5px_rgba(0,0,0,.05),0_6px_16px_-8px_rgba(20,30,70,.25)] transition-[transform,background-color] duration-300 ease-[cubic-bezier(.34,1.32,.5,1)] active:scale-95 ${r === 0 ? "bg-[#ff3b30]/12 text-[#c4271d] hover:bg-[#ff3b30]/18" : r === 1 ? "bg-[#ff9500]/15 text-[#9a5800] hover:bg-[#ff9500]/22" : r === 2 ? "bg-[#34c759]/15 text-[#1f7a37] hover:bg-[#34c759]/22" : "bg-[#0071e3]/10 text-[#0058b0] hover:bg-[#0071e3]/16"}`}
               onClick={() => onDone({ answer: { rating: r }, isCorrect: r >= 2, selfScore: null, selfChecks: null, maxScore: null, aiFeedback: null })}
             >
               <span className="font-semibold">{RATING_LABELS[r]}</span>

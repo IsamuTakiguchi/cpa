@@ -1,23 +1,44 @@
 @import "tailwindcss";
 
+/*
+ * iPhone（iOS 26）の Liquid Glass 風デザイン
+ * - 内容（カード）は白いすりガラス、操作部品（タブバー・ボタン・シート）は透明度の高いガラス
+ * - ガラスの縁は ::before の細いグラデーション（光の反射）、内側の発光は inset の影で表現
+ * - 色は iOS のシステムカラー（青 #0071e3 は白地で文字のコントラスト 4.5:1 以上になる濃さ）
+ */
 @theme {
-  --color-brand: #1e3a5f;
-  --color-brand-light: #2d5a8e;
-  --color-accent: #f59e0b;
-  --color-ink: #0f172a;
-  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", system-ui, -apple-system, sans-serif;
-  --ease-liquid: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --color-brand: #0071e3;
+  --color-brand-light: #2f8cff;
+  --color-accent: #ff9500;
+  --color-ink: #1c1c1e;
 
-  --animate-rise: rise 0.32s var(--ease-liquid) both;
-  --animate-fade-in: fade-in 0.18s ease-out both;
-  --animate-sheet-up: sheet-up 0.3s var(--ease-liquid) both;
-  --animate-pop: pop 0.22s var(--ease-liquid) both;
+  /* slate を iOS の無彩色グレーに置き換える（文字色・罫線を一括で iOS 風に） */
+  --color-slate-50: #f5f5f7;
+  --color-slate-100: #ececf0;
+  --color-slate-200: #dcdce1;
+  --color-slate-300: #c7c7cc;
+  --color-slate-400: #a1a1a6;
+  --color-slate-500: #6e6e73;
+  --color-slate-600: #545458;
+  --color-slate-700: #3a3a3c;
+  --color-slate-800: #2c2c2e;
+  --color-slate-900: #1c1c1e;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Segoe UI", system-ui, sans-serif;
+  --ease-liquid: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.5, 1);
+
+  /* fill-mode は backwards: 終了後もアニメーションが残ると、子のガラス（backdrop-filter）が背景をぼかせなくなる */
+  --animate-rise: rise 0.36s var(--ease-liquid) backwards;
+  --animate-fade-in: fade-in 0.2s ease-out backwards;
+  --animate-sheet-up: sheet-up 0.42s var(--ease-spring) backwards;
+  --animate-pop: pop 0.3s var(--ease-spring) backwards;
   --animate-shimmer: shimmer 2.4s linear infinite;
 
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(10px);
     }
     to {
       opacity: 1;
@@ -35,17 +56,17 @@
   @keyframes sheet-up {
     from {
       opacity: 0;
-      transform: translateY(28px);
+      transform: translateY(40px) scale(0.98);
     }
     to {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
   }
   @keyframes pop {
     from {
       opacity: 0;
-      transform: scale(0.96);
+      transform: scale(0.94);
     }
     to {
       opacity: 1;
@@ -64,11 +85,13 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  @apply bg-[#f5f7ff] text-slate-800 antialiased;
+  @apply bg-[#eef1f8] text-slate-900 antialiased;
   padding-bottom: env(safe-area-inset-bottom);
+  letter-spacing: 0.01em;
 }
 
 textarea,
@@ -76,47 +99,52 @@ input {
   font-size: 16px; /* iOS のズーム防止 */
 }
 
-/* ---------- 背景: グラデーション + 動く光のにじみ ---------- */
+::selection {
+  background: rgba(0, 113, 227, 0.2);
+}
+
+/* ---------- 背景: 壁紙風のグラデーション + ゆっくり動く光のにじみ ---------- */
 .glass-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 45%, #fdf2f8 100%);
+  background: linear-gradient(165deg, #e6edff 0%, #f1eeff 42%, #fff0e8 100%);
 }
 .glass-bg span {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(70px);
-  opacity: 0.5;
+  filter: blur(80px);
+  opacity: 0.55;
   will-change: transform;
-  animation: drift 38s ease-in-out infinite alternate;
+  animation: drift 40s ease-in-out infinite alternate;
 }
 .glass-bg span:nth-child(1) {
-  width: 55vmax;
-  height: 55vmax;
-  left: -15vmax;
-  top: -20vmax;
-  background: #93c5fd;
+  width: 58vmax;
+  height: 58vmax;
+  left: -18vmax;
+  top: -22vmax;
+  background: #7fb0ff;
 }
 .glass-bg span:nth-child(2) {
-  width: 45vmax;
-  height: 45vmax;
-  right: -12vmax;
-  top: 10vh;
-  background: #fcd34d;
-  opacity: 0.4;
-  animation-duration: 46s;
+  width: 46vmax;
+  height: 46vmax;
+  right: -14vmax;
+  top: 14vh;
+  background: #ffb48c;
+  opacity: 0.45;
+  animation-duration: 48s;
   animation-delay: -12s;
 }
 .glass-bg span:nth-child(3) {
-  width: 50vmax;
-  height: 50vmax;
-  left: 20vw;
-  bottom: -25vmax;
-  background: #99f6e4;
-  animation-duration: 42s;
+  width: 52vmax;
+  height: 52vmax;
+  left: 16vw;
+  bottom: -26vmax;
+  background: #c3a6ff;
+  opacity: 0.45;
+  animation-duration: 44s;
   animation-delay: -25s;
 }
 @keyframes drift {
@@ -131,56 +159,127 @@ input {
   }
 }
 
-/* ---------- ガラス面 ---------- */
-@utility glass {
-  background: rgba(255, 255, 255, 0.55);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow:
-    0 8px 32px rgba(30, 58, 95, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.3);
-}
-@utility glass-strong {
-  background: rgba(255, 255, 255, 0.82);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow:
-    0 16px 48px rgba(30, 58, 95, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-@utility glass-dark {
-  background: rgba(15, 23, 42, 0.78);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
-}
-@utility glass-inset {
-  background: rgba(255, 255, 255, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: inset 0 1px 2px rgba(30, 58, 95, 0.06);
-}
 @utility btn {
-  @apply inline-flex items-center justify-center gap-1 rounded-xl px-4 py-2 text-sm font-medium select-none disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold select-none disabled:opacity-40 disabled:cursor-not-allowed;
+  position: relative;
+  isolation: isolate;
+  letter-spacing: 0.02em;
   transition:
-    transform 0.18s var(--ease-liquid),
+    transform 0.32s var(--ease-spring),
     background-color 0.2s,
-    box-shadow 0.2s,
+    box-shadow 0.25s,
     filter 0.2s,
     color 0.2s;
   &:active:not(:disabled) {
-    transform: scale(0.97);
+    transform: scale(0.95);
+    filter: brightness(1.08);
+  }
+  &:focus-visible {
+    outline: 3px solid rgba(0, 113, 227, 0.4);
+    outline-offset: 2px;
   }
 }
 
 @layer components {
+  /* ---------- ガラス素材 ---------- */
+  /* 共通: 縁の光（::before）を描けるように基準位置と重なり順を作る。fixed/sticky などのユーティリティが優先される */
+  .glass,
+  .glass-clear,
+  .glass-strong,
+  .card,
+  .hero,
+  .alert {
+    position: relative;
+    isolation: isolate;
+  }
+  .glass::before,
+  .glass-clear::before,
+  .glass-strong::before,
+  .card::before,
+  .hero::before,
+  .alert::before,
+  .btn-primary::before,
+  .btn-secondary::before,
+  .btn-danger::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.35) 28%,
+      rgba(255, 255, 255, 0.08) 52%,
+      rgba(255, 255, 255, 0.35) 78%,
+      rgba(255, 255, 255, 0.85) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  /* 内容用（カード・サイドバー）: 白いすりガラス */
+  .glass,
   .card {
-    @apply glass rounded-2xl p-4;
+    background-color: rgba(255, 255, 255, 0.66);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+      0 0 0 0.5px rgba(0, 0, 0, 0.05),
+      0 1px 2px rgba(0, 0, 0, 0.04),
+      0 10px 30px -12px rgba(28, 36, 80, 0.16),
+      inset 0 1px 1px rgba(255, 255, 255, 0.75);
+  }
+
+  /* 操作用（タブバー・ヘッダーのボタン）: 透明度の高い Liquid Glass */
+  .glass-clear {
+    background-color: rgba(255, 255, 255, 0.42);
+    -webkit-backdrop-filter: blur(14px) saturate(200%) brightness(1.06);
+    backdrop-filter: blur(14px) saturate(200%) brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.75),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.35),
+      inset 0 0 20px rgba(255, 255, 255, 0.35),
+      0 0 0 0.5px rgba(0, 0, 0, 0.06),
+      0 12px 32px -10px rgba(20, 30, 70, 0.28);
+  }
+
+  /* シート・モーダル */
+  .glass-strong {
+    background-color: rgba(250, 250, 252, 0.84);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+    box-shadow:
+      0 0 0 0.5px rgba(0, 0, 0, 0.06),
+      0 24px 60px -12px rgba(20, 30, 70, 0.3),
+      inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  }
+
+  .glass-dark {
+    background-color: rgba(28, 28, 30, 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    box-shadow:
+      0 0 0 0.5px rgba(255, 255, 255, 0.12),
+      0 8px 24px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  /* カードの中のくぼみ（iOS の塗りつぶし色） */
+  .glass-inset {
+    background-color: rgba(118, 118, 128, 0.09);
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.03);
+  }
+
+  .card {
+    @apply rounded-3xl p-4;
     transition:
-      transform 0.25s var(--ease-liquid),
+      transform 0.35s var(--ease-spring),
       box-shadow 0.25s var(--ease-liquid),
       background-color 0.25s;
   }
@@ -188,112 +287,267 @@ input {
   button.card:hover,
   .card-hover:hover {
     transform: translateY(-2px);
+    background-color: rgba(255, 255, 255, 0.78);
     box-shadow:
-      0 16px 40px rgba(30, 58, 95, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.3);
-    background: rgba(255, 255, 255, 0.68);
+      0 0 0 0.5px rgba(0, 0, 0, 0.05),
+      0 18px 40px -14px rgba(28, 36, 80, 0.24),
+      inset 0 1px 1px rgba(255, 255, 255, 0.85);
   }
   a.card:active,
   button.card:active,
   .card-hover:active {
-    transform: scale(0.985);
+    transform: scale(0.98);
   }
 
+  /* ホームの大きなタイル（ウィジェット風） */
+  .hero {
+    background-image:
+      radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.28), transparent 55%),
+      linear-gradient(150deg, #3d97ff 0%, #0a66dc 48%, #5a48d6 100%);
+    box-shadow:
+      0 22px 44px -20px rgba(10, 80, 210, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+  }
+  .hero-tile {
+    background-color: rgba(255, 255, 255, 0.16);
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+    backdrop-filter: blur(10px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.28);
+  }
+
+  /* ---------- ボタン ---------- */
+  /* 強調（青い色付きガラス） */
   .btn-primary {
     @apply btn text-white;
-    background-image: linear-gradient(135deg, var(--color-brand-light) 0%, var(--color-brand) 100%);
+    background-color: var(--color-brand);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 55%);
     box-shadow:
-      0 6px 20px -6px rgba(30, 58, 95, 0.6),
-      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -1px 2px rgba(0, 30, 90, 0.25),
+      0 8px 20px -8px rgba(0, 113, 227, 0.6);
   }
   .btn-primary:hover {
-    filter: brightness(1.12);
+    filter: brightness(1.08);
     box-shadow:
-      0 10px 26px -8px rgba(30, 58, 95, 0.7),
-      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      inset 0 -1px 2px rgba(0, 30, 90, 0.25),
+      0 12px 26px -10px rgba(0, 113, 227, 0.7);
   }
+  /* 通常（透明なガラス） */
   .btn-secondary {
-    @apply btn text-slate-700;
-    background: rgba(255, 255, 255, 0.6);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    @apply btn text-slate-900;
+    background-color: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(14px) saturate(190%);
+    backdrop-filter: blur(14px) saturate(190%);
     box-shadow:
-      0 2px 10px rgba(30, 58, 95, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 0 12px rgba(255, 255, 255, 0.35),
+      0 0 0 0.5px rgba(0, 0, 0, 0.07),
+      0 4px 14px -6px rgba(20, 30, 70, 0.2);
   }
   .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.85);
+    background-color: rgba(255, 255, 255, 0.8);
   }
+  /* 文字だけ（iOS のプレーンボタン） */
   .btn-ghost {
-    @apply btn text-slate-600;
+    @apply btn text-brand font-medium;
   }
   .btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.55);
+    background-color: rgba(0, 113, 227, 0.08);
   }
   .btn-danger {
     @apply btn text-white;
-    background-image: linear-gradient(135deg, #ef4444, #b91c1c);
-    box-shadow: 0 6px 20px -6px rgba(185, 28, 28, 0.6);
+    background-color: #ff3b30;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -1px 2px rgba(90, 0, 0, 0.2),
+      0 8px 20px -8px rgba(255, 59, 48, 0.6);
   }
   .btn-danger:hover {
-    filter: brightness(1.1);
+    filter: brightness(1.06);
   }
 
+  /* ガラスの丸ボタン（ヘッダー・シートの閉じる） */
+  .glass-icon-btn {
+    @apply inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium text-slate-900;
+    transition: transform 0.32s var(--ease-spring);
+  }
+  .glass-icon-btn:active {
+    transform: scale(0.92);
+  }
+
+  /* ---------- 入力欄 ---------- */
   .input {
-    @apply w-full rounded-xl px-3 py-2 text-base text-slate-900 focus:outline-none;
-    background: rgba(255, 255, 255, 0.7);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    box-shadow:
-      inset 0 1px 2px rgba(30, 58, 95, 0.06),
-      0 1px 0 rgba(255, 255, 255, 0.6);
+    @apply w-full rounded-xl px-3 py-2.5 text-base text-slate-900 focus:outline-none;
+    background-color: rgba(118, 118, 128, 0.1);
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.04);
     transition:
       box-shadow 0.2s,
-      background-color 0.2s,
-      border-color 0.2s;
+      background-color 0.2s;
+  }
+  .input::placeholder {
+    color: #a1a1a6;
   }
   .input:focus {
-    background: rgba(255, 255, 255, 0.95);
-    border-color: rgba(30, 58, 95, 0.45);
+    background-color: rgba(255, 255, 255, 0.92);
     box-shadow:
-      0 0 0 3px rgba(30, 58, 95, 0.15),
-      inset 0 1px 2px rgba(30, 58, 95, 0.04);
+      0 0 0 4px rgba(0, 113, 227, 0.18),
+      inset 0 0 0 1px rgba(0, 113, 227, 0.55);
+  }
+  select.input {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 9 4-4 4 4M8 15l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 1rem;
   }
   .label {
-    @apply block text-sm font-medium text-slate-600 mb-1;
+    @apply mb-1.5 block text-[13px] font-medium text-slate-500;
   }
   .chip {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.04);
   }
 
-  /* タブ（下線式） */
+  /* チェックボックス（iOS のリマインダー風の丸いチェック） */
+  input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    margin: 0;
+    vertical-align: -0.3rem;
+    border-radius: 9999px;
+    border: 1.5px solid #c7c7cc;
+    background-color: rgba(255, 255, 255, 0.75);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      transform 0.3s var(--ease-spring);
+  }
+  input[type="checkbox"]::after {
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    background-color: #fff;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5 5L20 6.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5 5L20 6.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transform: scale(0);
+    transition: transform 0.3s var(--ease-spring);
+  }
+  input[type="checkbox"]:checked {
+    background-color: var(--color-brand);
+    border-color: var(--color-brand);
+  }
+  input[type="checkbox"]:checked::after {
+    transform: scale(1);
+  }
+  input[type="checkbox"]:active:not(:disabled) {
+    transform: scale(0.88);
+  }
+  input[type="checkbox"]:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  input[type="checkbox"]:focus-visible {
+    outline: 3px solid rgba(0, 113, 227, 0.4);
+    outline-offset: 2px;
+  }
+
+  /* ---------- タブ（iOS のセグメントコントロール） ---------- */
   .tabs {
-    @apply flex overflow-x-auto;
-    border-bottom: 1px solid rgba(30, 58, 95, 0.12);
+    @apply flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full p-[3px];
+    background-color: rgba(118, 118, 128, 0.12);
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
   }
   .tab {
-    @apply px-4 py-2 text-sm -mb-px border-b-2 whitespace-nowrap border-transparent text-slate-500;
+    @apply shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap text-slate-600;
     transition:
       color 0.2s,
-      border-color 0.2s;
+      background-color 0.25s,
+      box-shadow 0.25s;
   }
   .tab:hover {
-    @apply text-slate-800;
+    @apply text-slate-900;
   }
   .tab-active {
-    @apply border-brand text-brand font-semibold;
+    @apply font-semibold text-slate-900;
+    background-color: #fff;
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.1),
+      0 1px 1px rgba(0, 0, 0, 0.04),
+      inset 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  }
+
+  /* ---------- お知らせ ---------- */
+  .alert {
+    @apply flex items-start gap-2.5 rounded-2xl px-3.5 py-3 text-sm;
+    background-color: rgba(255, 255, 255, 0.62);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+      0 0 0 0.5px rgba(0, 0, 0, 0.05),
+      0 8px 24px -12px rgba(28, 36, 80, 0.18);
+  }
+  .tint-info {
+    background-image: linear-gradient(rgba(0, 113, 227, 0.09), rgba(0, 113, 227, 0.09));
+  }
+  .tint-warn {
+    background-image: linear-gradient(rgba(255, 149, 0, 0.13), rgba(255, 149, 0, 0.13));
+  }
+  .tint-error {
+    background-image: linear-gradient(rgba(255, 59, 48, 0.1), rgba(255, 59, 48, 0.1));
+  }
+  .tint-success {
+    background-image: linear-gradient(rgba(52, 199, 89, 0.12), rgba(52, 199, 89, 0.12));
   }
 
   /* 見出しのグラデーション文字 */
   .text-gradient {
-    background-image: linear-gradient(120deg, var(--color-brand) 0%, var(--color-brand-light) 55%, #6d8fbf 100%);
+    background-image: linear-gradient(120deg, #0a66dc 0%, #2f8cff 55%, #5a48d6 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+
+  /* ---------- モバイルの上部バー（スクロールした内容がぼけて消える） ---------- */
+  .ios-topbar::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -18px 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(238, 241, 250, 0.9) 0%, rgba(238, 241, 250, 0.55) 60%, rgba(238, 241, 250, 0) 100%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+
+  /* ---------- 下部タブバー ---------- */
+  .tabbar-lens {
+    background-color: rgba(118, 118, 128, 0.16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.4);
+    transition:
+      transform 0.5s var(--ease-spring),
+      opacity 0.2s;
   }
 
   /* ページ遷移 */
@@ -302,17 +556,34 @@ input {
   }
 }
 
-/* backdrop-filter 非対応ブラウザ */
+/* backdrop-filter 非対応ブラウザ・透明度を下げる設定 */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass,
-  .card {
-    background: rgba(255, 255, 255, 0.92);
+  .card,
+  .alert {
+    background-color: rgba(255, 255, 255, 0.94);
+  }
+  .glass-clear,
+  .btn-secondary {
+    background-color: rgba(255, 255, 255, 0.9);
   }
   .glass-strong {
-    background: #fff;
+    background-color: #fafafc;
   }
   .glass-dark {
-    background: #0f172a;
+    background-color: #1c1c1e;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .card,
+  .alert,
+  .glass-clear,
+  .btn-secondary {
+    background-color: rgba(255, 255, 255, 0.96);
+  }
+  .glass-strong {
+    background-color: #fafafc;
   }
 }
 
@@ -396,8 +667,16 @@ input {
   .card-hover:active {
     transform: none;
   }
-  .btn:active:not(:disabled) {
-    transform: none;
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-ghost:active,
+  .btn-danger:active,
+  .glass-icon-btn:active,
+  input[type="checkbox"]:active {
+    transform: none !important;
+  }
+  .tabbar-lens {
+    transition: none;
   }
 }
 
@@ -406,9 +685,18 @@ input {
   .glass-bg {
     display: none !important;
   }
+  .glass::before,
+  .glass-clear::before,
+  .glass-strong::before,
+  .card::before,
+  .hero::before,
+  .alert::before {
+    display: none !important;
+  }
   .glass,
   .glass-strong,
   .glass-inset,
+  .alert,
   .card {
     background: #fff !important;
     -webkit-backdrop-filter: none !important;

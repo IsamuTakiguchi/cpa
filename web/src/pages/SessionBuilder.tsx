@@ -53,8 +53,11 @@ export function SessionBuilderPage() {
         <h3 className="font-semibold text-sm mt-3 mb-1">本試験形式（大問を通しで解答→一括提出）</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {EXAM_FORMATS.map((f) => (
-            <button key={f.subject} className="card text-left hover:shadow-md border-l-4" style={{ borderLeftColor: SUBJECTS.find((s) => s.id === f.subject)!.color }} onClick={() => go(examPreset(f.subject))}>
-              <div className="font-semibold text-sm">{f.label}</div>
+            <button key={f.subject} className="card text-left" onClick={() => go(examPreset(f.subject))}>
+              <div className="font-semibold text-sm flex items-center gap-1.5">
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: SUBJECTS.find((s) => s.id === f.subject)!.color }} aria-hidden />
+                {f.label}
+              </div>
               <div className="text-xs text-slate-500 mt-1">
                 {f.minutes}分・大問{f.essayCount + f.calcCount}
               </div>
