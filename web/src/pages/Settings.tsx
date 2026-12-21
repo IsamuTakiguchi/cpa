@@ -6,7 +6,7 @@ import { Alert, Modal, PageTitle } from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
 import { useAttempts, useSettings } from "../hooks/useData";
 import { useSync } from "../hooks/useSync";
-import { buildLocalExport, clearLocalData, importLocal, setAiModel, setExamDate } from "../lib/repo";
+import { clearLocalData, downloadLocalExport, importLocal, setAiModel, setExamDate } from "../lib/repo";
 import { saveSettings } from "../db/local";
 import { syncEngine } from "../sync/syncEngine";
 
@@ -39,15 +39,12 @@ export function SettingsPage() {
   }, [user]);
 
   const doExport = async () => {
-    const file = await buildLocalExport();
-    const blob = new Blob([JSON.stringify(file, null, 1)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `cpa-backup-${file.exportedAt.slice(0, 10)}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-    setMsg({ kind: "success", text: `${Object.values(file.data).reduce((s, arr) => s + arr.length, 0)} 件を書き出しました。` });
+    try {
+      const n = await downloadLocalExport();
+      setMsg({ kind: "success", text: `${n} 件を書き出しました。` });
+    } catch (e) {
+      setMsg({ kind: "error", text: `書き出しに失敗しました: ${(e as Error).message}` });
+    }
   };
 
   const onFile = async (f: File | undefined) => {
@@ -174,6 +171,9 @@ export function SettingsPage() {
           <h2 className="font-bold">サーバー内スナップショット</h2>
           <p className="text-sm text-slate-600">
             サーバーが毎日自動で保存するバックアップです（{snapInfo?.keep ?? 30} 世代保持）。誤って消したデータを、その日の状態に戻せます。
+          </p>
+          <p className="text-xs text-slate-500">
+            サーバーの中に保存されるため、ホーム画面の「バックアップ書き出しから〇日経過」の日数には数えません。端末に控えを残すには、上の「JSON を書き出す」を使ってください。
           </p>
           <div className="flex gap-2">
             <button

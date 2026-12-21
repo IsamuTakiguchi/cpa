@@ -173,6 +173,19 @@ export async function buildLocalExport(): Promise<ExportFile> {
   return { format: "cpa-exam-app-export", version: 1, exportedAt: nowIso(), data };
 }
 
+/** 全データを JSON ファイルとしてダウンロードさせ、書き出した件数を返す（設定画面とホームの案内から使う） */
+export async function downloadLocalExport(): Promise<number> {
+  const file = await buildLocalExport();
+  const blob = new Blob([JSON.stringify(file, null, 1)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `cpa-backup-${file.exportedAt.slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  return Object.values(file.data).reduce((s, arr) => s + arr.length, 0);
+}
+
 /** エクスポートファイルをローカルへ取り込む（merge: LWW / replace: 全削除後に読み込み） */
 export async function importLocal(file: ExportFile, mode: "merge" | "replace"): Promise<number> {
   if (file.format !== "cpa-exam-app-export") throw new Error("このアプリのバックアップファイルではありません");

@@ -7,7 +7,7 @@ import { useAuth } from "../hooks/useAuth";
 import { examPreset, PRESETS, type Preset } from "../lib/sessionPlanner";
 import { daysUntil, dueCardCount, studyMinutesByDay, subjectStats } from "../lib/stats";
 import { Alert, formatDate, Modal, pct, ProgressBar, SubjectChip } from "../components/ui";
-import { abandonSession } from "../lib/repo";
+import { abandonSession, downloadLocalExport } from "../lib/repo";
 import { formatJpDate, pendingChecklist, upcomingEvents } from "../lib/examSchedule";
 
 export function HomePage() {
@@ -20,6 +20,7 @@ export function HomePage() {
   const start = useStartSession();
   const [picking, setPicking] = useState<Preset | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [exported, setExported] = useState<string | null>(null);
 
   const days = daysUntil(settings.examDate);
   const due = dueCardCount(cards);
@@ -31,6 +32,16 @@ export function HomePage() {
   const lastExport = settings.lastExportAt ? (Date.now() - new Date(settings.lastExportAt).getTime()) / 86400000 : null;
   const upcoming = upcomingEvents(new Date(), 30).filter((e) => e.kind === "deadline" || e.kind === "exam");
   const pending = pendingChecklist(settings.procedureChecks, new Date(), 30);
+
+  const exportNow = async () => {
+    setError(null);
+    try {
+      const n = await downloadLocalExport();
+      setExported(`${n} 件を JSON ファイルに書き出しました。`);
+    } catch (e) {
+      setError(`書き出しに失敗しました: ${(e as Error).message}`);
+    }
+  };
 
   const run = async (preset: Preset, subjects?: SubjectId[]) => {
     setPicking(null);
@@ -102,14 +113,25 @@ export function HomePage() {
       )}
       {lastExport !== null && lastExport > 7 && (
         <Alert kind="warn">
-          最後のバックアップ書き出しから {Math.floor(lastExport)} 日経過しています。<Link to="/settings" className="underline font-medium">設定</Link> から書き出しておきましょう。
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="flex-1 min-w-[12rem]">最後のバックアップ書き出し（JSON ファイル）から {Math.floor(lastExport)} 日経過しています。</span>
+            <button className="btn-primary text-xs" onClick={exportNow}>
+              今すぐ書き出す
+            </button>
+          </div>
         </Alert>
       )}
       {lastExport === null && attempts.length > 20 && (
         <Alert kind="info">
-          学習データが溜まってきました。<Link to="/settings" className="underline font-medium">設定</Link> から JSON にバックアップできます。
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="flex-1 min-w-[12rem]">学習データが溜まってきました。JSON ファイルに書き出してバックアップしておきましょう。</span>
+            <button className="btn-primary text-xs" onClick={exportNow}>
+              今すぐ書き出す
+            </button>
+          </div>
         </Alert>
       )}
+      {exported && <Alert kind="success">{exported}</Alert>}
 
       {inProgress.length > 0 && (
         <section>
